@@ -1,5 +1,5 @@
 ---
-type: Troubleshooting
+type: Operations
 title: Troubleshooting
 description: "Symptoms that come from this plugin's own behaviour, each with its cause and fix."
 covers:
@@ -7,7 +7,7 @@ covers:
 tags:
   - troubleshooting
   - leanpay
-stale_after: "2027-05-27"
+stale_after: "2027-06-02"
 ---
 
 # Troubleshooting
@@ -24,7 +24,7 @@ The token of an earlier attempt stays in the checkout session and is reused when
 
 ## A paid order stays pending
 
-The order moves on only when Leanpay's signed notification arrives. Look in `var/log/leanpay.log` for a rejected signature first: the API Secret Word of that store view must be the one of the vendor account, and the wrong one makes every notification fail the check and be ignored. Success notifications can also take hours to arrive. If the log shows nothing, Leanpay may not have the shop's notification address, which Leanpay sets on its side (`/leanpay/checkout/api` on the shop's address).
+The order moves on only when Leanpay's signed notification arrives. Look in `var/log/leanpay.log` for a rejected signature first: the API Secret Word of that store view must be the one of the vendor account, and the wrong one makes every notification fail the check and be ignored. Success notifications can also take hours to arrive. If the log shows nothing, Leanpay may not have the shop's notification address, which is set in the vendor account on Leanpay's side (`/leanpay/checkout/api` on the shop's address, see [Leanpay API](../integrations/leanpay-api.md)).
 
 ## No installment badge or calculator
 

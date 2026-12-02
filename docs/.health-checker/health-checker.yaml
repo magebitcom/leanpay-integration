@@ -1,5 +1,6 @@
-version: 1.3.0
-base: [origin/staging, origin/master]
+version: 1.5.0
+platform: generic
+base: [origin/master, origin/staging, origin/leanpay-slovenia-v-1.0.0]
 exclude:
   - docs/archive/
   - docs/superpowers/

@@ -7,7 +7,7 @@ covers:
 tags:
   - testing
   - qa
-stale_after: "2027-05-27"
+stale_after: "2027-06-02"
 ---
 
 # Testing
@@ -20,11 +20,11 @@ The plugin handles a buyer's payment and the installment terms Leanpay shows, so
 |---|---|---|---|
 | Manual test on a test shop: pay with Leanpay in the sandbox, check the badge and the promotion terms | By hand, after the change is merged into the branch a shop tracks and the shop is built | No | Below |
 | Acceptance suite for the Leanpay checkout and promotion terms, in the website repository | By hand on the local stack | No | Below |
-| Docs check (changed code whose doc was not updated) | On pull requests into `staging` and `master`, and by hand with `docs/.health-checker/run` | Only if the branch rules require the `docs-health` check | [Developing the plugin](../operations/local-setup.md) |
+| Docs check (changed code whose doc was not updated) | On pull requests into `staging`, `master` and `leanpay-slovenia-v-1.0.0`, and by hand with `docs/.health-checker/run` | No | [Developing the plugin](../operations/local-setup.md) |
 
 ## Manual testing on the test shops
 
-The Magebit test shops belong to the [website repository](https://github.com/magebitcom/leanpay-magento-website): the Luma shop runs the plugin's `staging` branch and the Hyva shop runs `master` (read at commit 0310608), so an unreleased change can be shown on the Luma shop only. After the shop is built, the developer posts the result and the shop address in the Jira ticket, and Leanpay's reviewer checks on the same shop. The release notes of each version list the manual cases it needs under Testing Recommendations; use them as the checklist.
+The Magebit test shops belong to the [website repository](https://github.com/magebitcom/leanpay-magento-website): the Luma shop runs the plugin's `staging` branch and the Hyva shop runs `master` (read at commit 0310608), so an unreleased change can be shown on the Luma shop only. After the shop is built, the developer posts the result and the shop address in the Jira ticket, and Leanpay's reviewer checks on the same shop ([the path to production](../operations/releases.md#the-path-to-production)). The release notes of each version list the manual cases it needs under Testing Recommendations; use them as the checklist.
 
 The sandbox needs Demo mode and sandbox keys. Leanpay's sandbox notification is what moves a test order to processing, so a test order can wait for it ([Paying with Leanpay](../functionality/paying-with-leanpay.md)).
 

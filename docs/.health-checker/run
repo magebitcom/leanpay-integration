@@ -3,7 +3,7 @@
 # @copyright Copyright (c) Magebit, Ltd. (https://magebit.com)
 # @license   https://magebit.com/code-license
 #
-# Runs the docs-health checker on Node 12 or newer: the host's node, else the one in the container d/cli-php runs.
+# Runs the docs-health checker on Node 12 or newer: the host's node, else the Node in the first Magebit Docker wrapper that holds one.
 # Exit codes are the checker's: 0 no errors, 1 an error, 2 could not run.
 
 set -f
@@ -17,10 +17,9 @@ cd "$root" || exit 2
 
 cr=$(printf '\r')
 
-# Prints the version a node command reports, such as v22.11.0; the container may add a carriage return.
-node_version() {
-    out=$("$@" -v 2>/dev/null) || return 1
-    for word in $out; do
+# Prints the first word of $1 that is a version, such as v22.11.0; the container may add a carriage return.
+parse_version() {
+    for word in $1; do
         word=${word%"$cr"}
         case $word in
             v[0-9]*)
@@ -30,6 +29,12 @@ node_version() {
         esac
     done
     return 1
+}
+
+# Prints the version a node command reports, from its stdout only.
+node_version() {
+    out=$("$@" -v 2>/dev/null) || return 1
+    parse_version "$out"
 }
 
 supported() {
@@ -49,13 +54,88 @@ if command -v node > /dev/null 2>&1 && version=$(node_version node); then
     supported "$version" && use=host
 fi
 
-if [ -z "$use" ] && [ -x d/cli-php ] && version=$(node_version d/cli-php node); then
-    found=$version
-    supported "$version" && use=container
+# Magebit Docker wrappers, the no-terminal variants first: a plain one may pass -it, which fails with no terminal.
+# A wrapper is used when its container has Node 12+, the repository's git and the checker's script, all read with no stdin.
+wrapper=
+problems=
+
+# Adds "  <command>: <first line of its error, without a carriage return>" to the lines printed when no wrapper passes.
+add_problem() {
+    msg=$(printf '%s\n' "$2" | head -n 1 | tr -d '\r')
+    problems="$problems
+  $1: ${msg:-$3}"
+}
+# Prints the first line of $1 that is not a warning (a compose notice can come first); nothing when all are warnings.
+first_error() {
+    while IFS= read -r line; do
+        case $line in
+            '' | *[Ww][Aa][Rr][Nn]*) ;;
+            *)
+                printf '%s\n' "$line"
+                return 0
+                ;;
+        esac
+    done << EOF
+$1
+EOF
+    return 1
+}
+
+# Prints the first line of $1 that is not a version.
+first_other_line() {
+    while IFS= read -r line; do
+        line=${line%"$cr"}
+        case $line in
+            '' | v[0-9]*) ;;
+            *)
+                printf '%s\n' "$line"
+                return 0
+                ;;
+        esac
+    done << EOF
+$1
+EOF
+    return 1
+}
+
+errfile=$(mktemp) || exit 2
+trap 'rm -f "$errfile"' EXIT
+if [ -z "$use" ]; then
+    for candidate in d/cli-php-no-interactive d/cli-php d/cli-node-no-interactive d/cli-node d/node; do
+        [ -x "$candidate" ] || continue
+        out=$("$candidate" node -v 2> "$errfile" < /dev/null)
+        status=$?
+        version=$(parse_version "$out") || version=
+        if [ "$status" -ne 0 ] || [ -z "$version" ]; then
+            err=$(cat "$errfile")
+            add_problem "$candidate node -v" "$(first_error "$err" || first_other_line "$out" || printf '%s\n' "$err")" "no version in its output"
+            continue
+        fi
+        found=$version
+        if ! supported "$version"; then
+            add_problem "$candidate node -v" "$version is older than 12"
+            continue
+        fi
+        if ! out=$("$candidate" git rev-parse --git-dir 2>&1 < /dev/null); then
+            add_problem "$candidate git rev-parse --git-dir" "$out" "no output"
+            continue
+        fi
+        if ! out=$("$candidate" test -r docs/.health-checker/docs-health.js 2>&1 < /dev/null); then
+            add_problem "$candidate test -r docs/.health-checker/docs-health.js" "$out" "the checker is not readable in it"
+            continue
+        fi
+        use=container
+        wrapper=$candidate
+        break
+    done
 fi
+rm -f "$errfile"
 
 if [ -z "$use" ]; then
-    echo "docs-health needs Node 12 or newer; found $found. Install a newer Node on this machine, or in the container d/cli-php runs." >&2
+    echo "docs-health needs Node 12 or newer; found $found. Install a newer Node on this machine, or in the container of a Magebit Docker wrapper (d/)." >&2
+    if [ -n "$problems" ]; then
+        printf '%s\n' "${problems#?}" >&2
+    fi
     exit 2
 fi
 
@@ -78,6 +158,6 @@ while [ "$count" -gt 0 ]; do
 done
 
 if [ "$use" = container ]; then
-    exec d/cli-php node docs/.health-checker/docs-health.js "$@"
+    exec "$wrapper" node docs/.health-checker/docs-health.js "$@"
 fi
 exec node docs/.health-checker/docs-health.js "$@"

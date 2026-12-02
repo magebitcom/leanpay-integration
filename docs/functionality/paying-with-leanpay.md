@@ -37,7 +37,7 @@ Leanpay lets a buyer split an order into installments. The shop hands the order 
 
 **Coming back.** The success route shows the order success page and changes nothing on the order. The failure route cancels the order if it is still new, restores the cart and sends the buyer to the Checkout URL to redirect after failure, a Magento path or a full URL.
 
-**Confirmation.** Leanpay posts a status notification to the shop, to an address set on Leanpay's side. The shop accepts it only when its signature, computed with the API Secret Word, matches:
+**Confirmation.** Leanpay posts a status notification to the shop, to an address set in the vendor account on Leanpay's side ([Leanpay API](../integrations/leanpay-api.md)). The shop accepts it only when its signature, computed with the API Secret Word, matches:
 
 - Success: an invoice is created, the invoice email is sent and the order moves to processing. An order that cannot be invoiced, for example one already invoiced, is left as it is and the reason is logged.
 - Failed, canceled or expired: the order is canceled.

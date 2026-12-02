@@ -21,7 +21,7 @@ stale_after: "2027-05-27"
 
 # Leanpay API
 
-Leanpay is a payment provider that offers installments through its own hosted checkout. The plugin lets a shop sell through Leanpay's vendor API: the shop asks Leanpay for a payment token, the buyer pays on Leanpay's page, and Leanpay reports the outcome. Leanpay runs the API, its sandbox and the vendor accounts, and sets the shop's notification address on its own side.
+Leanpay is a payment provider that offers installments through its own hosted checkout. The plugin lets a shop sell through Leanpay's vendor API: the shop asks Leanpay for a payment token, the buyer pays on Leanpay's page, and Leanpay reports the outcome. Leanpay runs the API, its sandbox and the vendor accounts, and holds the shop's notification address in the vendor account, where the vendor sets it.
 
 ## What flows
 
@@ -72,4 +72,4 @@ Demo mode talks to the sandbox hosts with the sandbox key, Production to the liv
 
 ## Its docs
 
-[Leanpay API integration guide](https://docs.leanpay.com/leanpay-english/api-integration/api-integracija/) (checkout request, status response, signature and retries). It does not describe the plan request.
+[Leanpay API integration guide](https://docs.leanpay.com/leanpay-english/api-integration/api-integracija/) (checkout request, status response, signature and retries). [Instalment Prices](https://docs.leanpay.com/leanpay-english/integration-with-leanpay/instalment-prices/) describes the plan request and its answer.

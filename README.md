@@ -21,7 +21,8 @@ Jira tickets use the prefix `LMM`. The branch and release rules are in [AGENTS.m
 ## Docs
 
 - [docs/architecture](docs/architecture/README.md): how the module plugs into Magento, what it stores, how the Hyva add-on depends on it.
+- [docs/decisions](docs/decisions/README.md): the rulings and constraints every change keeps, each with its reason.
 - [docs/functionality](docs/functionality/README.md): paying with Leanpay, installment display, promotions, installment plans.
 - [docs/integrations](docs/integrations/README.md): the Leanpay API.
-- [docs/operations](docs/operations/local-setup.md): developing the plugin, the runbook with the release steps, troubleshooting.
+- [docs/operations](docs/operations/local-setup.md): developing the plugin, the runbook, releases, troubleshooting.
 - [docs/testing](docs/testing/README.md): what is tested and how.

@@ -1,7 +1,7 @@
 name: docs-health
 on:
   pull_request:
-    branches: [staging, master]
+    branches: [staging, master, leanpay-slovenia-v-1.0.0]
 jobs:
   docs-health:
     runs-on: ubuntu-latest

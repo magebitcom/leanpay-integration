@@ -10,7 +10,8 @@ Read from the merged pull requests and the commit log of this repository.
 - Cut a feature branch `feature/LMM-<n>` from `master`, and open the pull request into `staging`.
 - A feature branch that conflicts with `staging` stays clean: cut `feature/LMM-<n>-PR_STAGING` from `staging`, merge the feature branch into it, and open the pull request from there.
 - A release is a branch `release/<dd.mm.yyyy>` from `master` that collects the approved feature branches, with a pull request into `master`. A feature branch has also gone into `master` directly with its own version bump.
-- Release steps: [runbook](docs/operations/runbook.md), Release the plugin. They are the version bump in `composer.json`, the release notes in `docs/releases/<version>.md` plus a summary at the top of `docs/releases/README.md`, the tag (no `v` prefix), the GitHub release and the Packagist check.
+- A feature branch for the plugin's Slovenian-market version opens its pull request into `leanpay-slovenia-v-1.0.0`, and into `staging` and `master` beside it when the change belongs in the released plugin too.
+- Release steps: [Releases](docs/operations/releases.md#the-release), The release. They are the version bump in `composer.json`, the release notes in `docs/releases/<version>.md` plus a summary at the top of `docs/releases/README.md`, the tag (no `v` prefix), the GitHub release and the Packagist check.
 - Commit subjects start with the ticket key: `LMM-<n> <what changed>`. A docs-only commit is `docs(LMM-<n>): <what changed>`.
 
 ## Rules
@@ -24,7 +25,7 @@ Read from the merged pull requests and the commit log of this repository.
 
 ## Checks
 
-No hook manager and no test suite exist. The docs check runs on pull requests into `staging` and `master`, and by hand: `docs/.health-checker/run`. What to test by hand is in [testing](docs/testing/README.md).
+No hook manager and no test suite exist. The docs check runs on pull requests into `staging`, `master` and `leanpay-slovenia-v-1.0.0`, and by hand ([docs/MAINTAINING.md](docs/MAINTAINING.md) says how). What to test by hand is in [testing](docs/testing/README.md).
 
 ## Documentation
 
@@ -39,21 +40,27 @@ Every change to `docs/`, a one-line fix included, goes through the
 request, or, without the skill, through `docs/MAINTAINING.md`. Do either
 once the code change is done, before you commit; until then, leave `docs/`
 alone. Never edit `docs/` any other way, and add `Docs-Reviewed` lines only
-once the doc has been checked against the change.
-Check with `docs/.health-checker/run`.
+once the doc has been checked against the change. How to run the check
+yourself: [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
-Where a fact goes, before you save it anywhere:
+Before you change code, read the doc that covers it: the table below names
+the doc for each subject, and a doc's `covers` frontmatter lists the code it
+describes.
 
-| A fact that is... | Goes to |
+Where to look before you work, and where a new fact goes:
+
+| A question about, or a fact that is... | Doc |
 |---|---|
-| A business rule, or what the client can change | The area doc under `docs/functionality/` |
-| What an outside system sends, receives or owns | Its doc under `docs/integrations/` |
-| How the module is built, what it stores, how the Hyva add-on depends on it | `docs/architecture/README.md` |
+| A business rule, or what the client can change | The area doc under [docs/functionality/](docs/functionality/README.md) |
+| What an outside system sends, receives or owns, and the work done by hand in its dashboard | Its doc under [docs/integrations/](docs/integrations/README.md) |
+| A decision, a ruling or a constraint every agent must keep, or something evaluated and rejected | [docs/decisions/](docs/decisions/README.md) |
+| How the module is built, what it stores, how the Hyva add-on depends on it | [The system map](docs/architecture/README.md) |
 | A fact about a test shop | The website repository's docs (the test shops live there) |
-| A development setup trap | `docs/operations/local-setup.md` |
-| A procedure, a release step | `docs/operations/runbook.md` |
-| A symptom, its cause and its fix | `docs/operations/troubleshooting.md` |
-| How a change is tested, and which suite to run | `docs/testing/README.md` |
+| A development setup trap | [docs/operations/local-setup.md](docs/operations/local-setup.md) |
+| A procedure | [docs/operations/runbook.md](docs/operations/runbook.md) |
+| How a change is released, approved or rolled back | [docs/operations/releases.md](docs/operations/releases.md) |
+| A symptom, its cause and its fix | [docs/operations/troubleshooting.md](docs/operations/troubleshooting.md) |
+| How a change is tested, and which suite to run | [docs/testing/README.md](docs/testing/README.md) |
 | A fact true for every Magebit project | The company skill that owns it, or the Magebit Brain |
-| A personal preference | Your own memory |
+| A preference of yours that is not about this project | Your own memory |
 | The state of a task | The ticket |

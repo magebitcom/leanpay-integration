@@ -1,5 +1,5 @@
 ---
-type: Local Setup
+type: Operations
 title: Developing the plugin
 description: "How to develop and try the plugin, which has no shop of its own: through the website repository's submodule, and what runs on a commit and a pull request."
 covers:
@@ -7,7 +7,7 @@ covers:
 tags:
   - local-setup
   - development
-stale_after: "2027-05-27"
+stale_after: "2027-06-02"
 ---
 
 # Developing the plugin
@@ -28,4 +28,4 @@ This repository is only the Magento module: there is no shop, no container stack
 
 ## Hooks
 
-There is no commit hook and no hook manager. On a pull request into `staging` or `master`, the PR gate (`.github/workflows/docs-health.yml`) runs the docs check; it blocks the merge only where the branch rules require the check. Run it by hand before pushing with `docs/.health-checker/run` (it needs Node 12 or newer on the host). The guide for keeping the docs up to date is [MAINTAINING.md](../MAINTAINING.md).
+There is no commit hook and no hook manager. On a pull request into `staging`, `master` or `leanpay-slovenia-v-1.0.0`, the PR gate (`.github/workflows/docs-health.yml`) runs the docs check; it blocks the merge only where the branch rules require the check. Run it by hand before pushing, as [MAINTAINING.md](../MAINTAINING.md) says; it needs Node 12 or newer on the host.
