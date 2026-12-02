@@ -20,7 +20,7 @@ The plugin handles a buyer's payment and the installment terms Leanpay shows, so
 |---|---|---|---|
 | Manual test on a test shop: pay with Leanpay in the sandbox, check the badge and the promotion terms | By hand, after the change is merged into the branch a shop tracks and the shop is built | No | Below |
 | Acceptance suite for the Leanpay checkout and promotion terms, in the website repository | By hand on the local stack | No | Below |
-| Docs check (changed code whose doc was not updated) | On pull requests into `staging`, `master` and `leanpay-slovenia-v-1.0.0`, and by hand with `docs/.health-checker/run` | No | [Developing the plugin](../operations/local-setup.md) |
+| Docs check (changed code whose doc was not updated) | On pull requests into `staging` and `master`, and by hand with `docs/.health-checker/run` | No | [Developing the plugin](../operations/local-setup.md) |
 
 ## Manual testing on the test shops
 

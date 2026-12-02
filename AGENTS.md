@@ -10,7 +10,6 @@ Read from the merged pull requests and the commit log of this repository.
 - Cut a feature branch `feature/LMM-<n>` from `master`, and open the pull request into `staging`.
 - A feature branch that conflicts with `staging` stays clean: cut `feature/LMM-<n>-PR_STAGING` from `staging`, merge the feature branch into it, and open the pull request from there.
 - A release is a branch `release/<dd.mm.yyyy>` from `master` that collects the approved feature branches, with a pull request into `master`. A feature branch has also gone into `master` directly with its own version bump.
-- A feature branch for the plugin's Slovenian-market version opens its pull request into `leanpay-slovenia-v-1.0.0`, and into `staging` and `master` beside it when the change belongs in the released plugin too.
 - Release steps: [Releases](docs/operations/releases.md#the-release), The release. They are the version bump in `composer.json`, the release notes in `docs/releases/<version>.md` plus a summary at the top of `docs/releases/README.md`, the tag (no `v` prefix), the GitHub release and the Packagist check.
 - Commit subjects start with the ticket key: `LMM-<n> <what changed>`. A docs-only commit is `docs(LMM-<n>): <what changed>`.
 
@@ -25,7 +24,7 @@ Read from the merged pull requests and the commit log of this repository.
 
 ## Checks
 
-No hook manager and no test suite exist. The docs check runs on pull requests into `staging`, `master` and `leanpay-slovenia-v-1.0.0`, and by hand ([docs/MAINTAINING.md](docs/MAINTAINING.md) says how). What to test by hand is in [testing](docs/testing/README.md).
+No hook manager and no test suite exist. The docs check runs on pull requests into `staging` and `master`, and by hand ([docs/MAINTAINING.md](docs/MAINTAINING.md) says how). What to test by hand is in [testing](docs/testing/README.md).
 
 ## Documentation
 

@@ -28,4 +28,4 @@ This repository is only the Magento module: there is no shop, no container stack
 
 ## Hooks
 
-There is no commit hook and no hook manager. On a pull request into `staging`, `master` or `leanpay-slovenia-v-1.0.0`, the PR gate (`.github/workflows/docs-health.yml`) runs the docs check; it blocks the merge only where the branch rules require the check. Run it by hand before pushing, as [MAINTAINING.md](../MAINTAINING.md) says; it needs Node 12 or newer on the host.
+There is no commit hook and no hook manager. On a pull request into `staging` or `master`, the PR gate (`.github/workflows/docs-health.yml`) runs the docs check; it blocks the merge only where the branch rules require the check. Run it by hand before pushing, as [MAINTAINING.md](../MAINTAINING.md) says; it needs Node 12 or newer on the host.
