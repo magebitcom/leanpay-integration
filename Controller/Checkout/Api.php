@@ -120,23 +120,13 @@ class Api extends AbstractAction
             return false;
         }
 
-        $amount = (float)$leanpayData['amount'];
-
         $baseGrandTotal = (float)$order->getBaseGrandTotal();
-        // The token request sends the base total, or the base total converted to the order currency
-        $totals = [
-            $baseGrandTotal,
-            (float)$order->getGrandTotal(),
-            $baseGrandTotal * (float)($order->getBaseToOrderRate() ?: 1)
-        ];
+        // Same amount the token request sent: the base total in RON-only mode, else converted to the order currency
+        $expectedAmount = $this->helper->isRonOnlyMode()
+            ? $baseGrandTotal
+            : $baseGrandTotal * (float)($order->getBaseToOrderRate() ?: 1);
 
-        foreach ($totals as $total) {
-            if (abs($amount - $total) < self::AMOUNT_TOLERANCE) {
-                return true;
-            }
-        }
-
-        return false;
+        return abs((float)$leanpayData['amount'] - $expectedAmount) < self::AMOUNT_TOLERANCE;
     }
 
     /**
