@@ -49,14 +49,14 @@ The token request goes to `/vendor/token`, the checkout form to `/vendor/checkou
 
 ## How it connects
 
-The API key goes in the body of the token and plan requests and identifies the vendor; there is no other login. Notifications carry an MD5 signature built from the transaction ids, the MD5 of the API Secret Word, the amount to two decimals and the status; the shop recomputes it and ignores a notification that differs. Leanpay's documentation has the exact recipe. The browser form post is allowed by a content security policy that lists the Leanpay hosts above and Leanpay's checkout hosts, so a new host Leanpay redirects to must be added to that list or the browser blocks the post.
+The API key goes in the body of the token and plan requests and identifies the vendor; there is no other login. Notifications carry an MD5 signature built from the transaction ids, the MD5 of the API Secret Word, the amount to two decimals and the status; the shop recomputes it and ignores a notification that differs. The signature is compared only as text, and the log never holds the received or the expected signature. Leanpay's documentation has the exact recipe. The browser form post is allowed by a content security policy that lists the Leanpay hosts above and Leanpay's checkout hosts, so a new host Leanpay redirects to must be added to that list or the browser blocks the post.
 
 For a market with several store views, the plan import uses the key of the last store view that has the market; payments use the key of the store view they are placed in.
 
 ## When it stops
 
 - **Token request.** It waits 30 seconds. A connection error is logged to the payment log and the order is canceled. An answer without a token, such as an HTTP error body, cancels the order without a log line. See [Paying with Leanpay](../functionality/paying-with-leanpay.md).
-- **Notification.** A wrong signature is logged and answered with an empty success, so Leanpay stops retrying. An order that is not found ends in an error response, and, by Leanpay's documentation, Leanpay posts again until it gets a success, up to ten posts. If the shop is down for all of them, the order stays unconfirmed.
+- **Notification.** A wrong signature, a notification for an order not paid with Leanpay, or an amount other than the order total is logged and answered with an empty success, so Leanpay stops retrying. An order that is not found ends in an error response, and, by Leanpay's documentation, Leanpay posts again until it gets a success, up to ten posts. If the shop is down for all of them, the order stays unconfirmed.
 - **Plan import.** An error is logged to Magento's own logs and the market keeps its old plans, unless it fails after the old ones were deleted ([Installment plans](../functionality/installment-plans.md)).
 
 Errors show in the logs described in [troubleshooting](../operations/troubleshooting.md).
