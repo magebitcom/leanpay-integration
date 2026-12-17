@@ -14,6 +14,9 @@ Each release note file is named after the released version: `<version>.md` (for 
 
 ## Recent Releases
 
+### [2026-12-17 - 0.18.1: Payment notification validation](./0.18.1.md)
+The payment notification from Leanpay is validated more strictly: the signature is checked strictly, the notification is applied only to a Leanpay order whose total matches, signatures are not logged, and the form key exception covers only the notification route. All merchants should upgrade.
+
 ### [2026-10-13 - 0.18.0: Variant promotions in installment badges](./0.18.0.md)
 The installment badge now shows a configurable product's variant-level Leanpay promotion instead of always the parent's: on the product page the selected variant's promotion, on category, search and widget listings the lowest-priced salable variant's promotion, with the parent's promotion as fallback in both cases. Variants on a listing are loaded in one batch. The product page badge no longer reads the deprecated registry.
 

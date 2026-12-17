@@ -5,6 +5,8 @@ namespace Leanpay\Payment\Controller\Checkout;
 
 use Exception;
 use Leanpay\Payment\Controller\AbstractAction;
+use Leanpay\Payment\Model\Method\Leanpay;
+use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Invoice;
@@ -17,11 +19,16 @@ class Api extends AbstractAction
     ];
 
     /**
+     * Allowed difference between the notification amount and the order total (rounding)
+     */
+    private const AMOUNT_TOLERANCE = 0.011;
+
+    /**
      * Execute action based on request and return result
      *
      * Note: Request will be added as operation argument in future
      *
-     * @return void
+     * @return Raw
      * @throws Exception
      */
     public function execute()
@@ -29,34 +36,33 @@ class Api extends AbstractAction
         $responseBody = $this->driver->fileGetContents('php://input');
         $result = $this->resultRawFactory->create()->setContents('');
         if (empty($responseBody)) {
-            $this->logger->error('Response: ' . $responseBody);
+            $this->logger->error('Leanpay notification rejected: empty request body');
             return $result;
         }
 
         $leanpayData = json_decode($responseBody, true);
 
-        $md5Secret = $this->helper->generateMD5Secret(
-            $leanpayData['leanPayTransactionId'],
-            $leanpayData['vendorTransactionId'],
-            $leanpayData['amount'],
-            $leanpayData['status']
-        );
-
-        if ($leanpayData['md5Signature'] != $md5Secret) {
-            $this->logger->error('Response: ' . $responseBody);
-            $this->logger->error('My md5: ' . $md5Secret);
+        if (!$this->isValidNotification($leanpayData)) {
+            $this->logger->error('Leanpay notification rejected: missing fields or invalid signature');
             return $result;
         }
 
         $order = $this->findOrder((string)$leanpayData['vendorTransactionId']);
 
+        if (!$this->isNotificationForOrder($order, $leanpayData)) {
+            $this->logger->error(
+                'Leanpay notification rejected: payment method or amount does not match order id: ' . $order->getId()
+            );
+            return $result;
+        }
+
         try {
             switch (true) {
-                case $leanpayData['status'] == self::ORDER_STATUS_SUCCESS:
+                case $leanpayData['status'] === self::ORDER_STATUS_SUCCESS:
                     $this->orderSuccess($order);
                     break;
 
-                case in_array($leanpayData['status'], self::ORDER_STATUS_CANCEL):
+                case in_array($leanpayData['status'], self::ORDER_STATUS_CANCEL, true):
                     $this->orderCancel($order);
                     break;
             }
@@ -67,6 +73,70 @@ class Api extends AbstractAction
         }
 
         return $result;
+    }
+
+    /**
+     * Check the notification fields and signature
+     *
+     * @param mixed $leanpayData
+     * @return bool
+     */
+    private function isValidNotification($leanpayData): bool
+    {
+        if (!is_array($leanpayData)
+            || !isset($leanpayData['md5Signature'], $leanpayData['vendorTransactionId'], $leanpayData['status'])
+            || !array_key_exists('leanPayTransactionId', $leanpayData)
+            || !array_key_exists('amount', $leanpayData)
+            || !is_string($leanpayData['md5Signature'])
+            || !is_string($leanpayData['status'])
+            || !is_scalar($leanpayData['vendorTransactionId'])
+            || !is_numeric($leanpayData['amount'])
+            || ($leanpayData['leanPayTransactionId'] !== null && !is_scalar($leanpayData['leanPayTransactionId']))
+        ) {
+            return false;
+        }
+
+        $md5Secret = $this->helper->generateMD5Secret(
+            $leanpayData['leanPayTransactionId'],
+            $leanpayData['vendorTransactionId'],
+            (float)$leanpayData['amount'],
+            $leanpayData['status']
+        );
+
+        return hash_equals($md5Secret, $leanpayData['md5Signature']);
+    }
+
+    /**
+     * Check that the order was paid with Leanpay and the notification amount matches the order total
+     *
+     * @param Order $order
+     * @param array $leanpayData
+     * @return bool
+     */
+    private function isNotificationForOrder(Order $order, array $leanpayData): bool
+    {
+        $payment = $order->getPayment();
+        if (!$payment || $payment->getMethod() !== Leanpay::CODE) {
+            return false;
+        }
+
+        $amount = (float)$leanpayData['amount'];
+
+        $baseGrandTotal = (float)$order->getBaseGrandTotal();
+        // The token request sends the base total, or the base total converted to the order currency
+        $totals = [
+            $baseGrandTotal,
+            (float)$order->getGrandTotal(),
+            $baseGrandTotal * (float)($order->getBaseToOrderRate() ?: 1)
+        ];
+
+        foreach ($totals as $total) {
+            if (abs($amount - $total) < self::AMOUNT_TOLERANCE) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

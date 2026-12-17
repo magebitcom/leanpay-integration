@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Leanpay\Payment\Plugin;
 
+use Leanpay\Payment\Controller\Checkout\Api;
 use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\Request\CsrfValidator;
 use Magento\Framework\App\RequestInterface;
@@ -10,7 +11,7 @@ use Magento\Framework\App\RequestInterface;
 class CsrfValidatorSkip
 {
     /**
-     * Skip validation for leanpay module
+     * Skip validation for the Leanpay notification route only, Leanpay cannot send a form key
      *
      * @param CsrfValidator $subject
      * @param \Closure $proceed
@@ -23,7 +24,7 @@ class CsrfValidatorSkip
         $request,
         $action
     ) {
-        if ($request->getModuleName() == 'leanpay') {
+        if ($action instanceof Api) {
             return;
         }
         $proceed($request, $action);
