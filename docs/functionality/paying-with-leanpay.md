@@ -43,7 +43,7 @@ Leanpay lets a buyer split an order into installments. The shop hands the order 
 - Failed, canceled or expired: the order is canceled.
 - Any other status, such as pending, changes nothing.
 
-The order is found by quote id among orders that are not canceled or closed. Success notifications can take hours to arrive, so a paid order may wait in its first state ([Leanpay's documentation](https://docs.leanpay.com/leanpay-english/api-integration/api-integracija/) has the delivery times).
+The order is found by quote id among orders that are not canceled or closed. A signed notification is still ignored, and logged, when that order was not paid with Leanpay or when its amount is not the order total that was sent to Leanpay. Success notifications can take hours to arrive, so a paid order may wait in its first state ([Leanpay's documentation](https://docs.leanpay.com/leanpay-english/api-integration/api-integracija/) has the delivery times).
 
 **Refunds.** The shop sends nothing to Leanpay when a credit memo is made: the invoice is captured offline and no refund call exists.
 
@@ -75,5 +75,5 @@ Demo mode sends orders and plan requests to Leanpay's sandbox with the sandbox k
 
 - The quote id is Leanpay's order identifier. Shops that share one sandbox account and start from copied databases can send the same quote id, and Leanpay then returns no token. A fresh cart gets a new quote id.
 - The token of an earlier attempt stays in the checkout session when a later token request fails, so the buyer can be sent to Leanpay with the old token while the new order is canceled.
-- The notification route skips Magento's form key check, because Leanpay cannot send one; the signature check is what protects it, so keep that check intact.
-- A notification with a wrong signature is logged and answered with an empty success, so Leanpay stops retrying: a wrong API Secret Word leaves paid orders waiting. One for an order that is not found, already canceled for example, ends in an error response instead.
+- The notification route skips Magento's form key check, because Leanpay cannot send one; the other Leanpay routes keep it. The signature, payment method and amount checks are what protect the notification route, so keep them intact.
+- A notification with a wrong signature, or for an order that is not a Leanpay order or has another total, is logged and answered with an empty success, so Leanpay stops retrying: a wrong API Secret Word leaves paid orders waiting. One for an order that is not found, already canceled for example, ends in an error response instead.
