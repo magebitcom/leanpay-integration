@@ -14,6 +14,9 @@ Each release note file is named after the released version: `<version>.md` (for 
 
 ## Recent Releases
 
+### [2026-12-21 - 0.18.2: Website-level Enable, billing countries and promotion dates](./0.18.2.md)
+The installment badge is hidden on every page of a website where Leanpay is disabled, and the Enable setting, the billing country lists and the whole-cart promotion dates set at website or store view level are applied instead of the default values. The installment import keeps following the default Enable value.
+
 ### [2026-12-17 - 0.18.1: Payment notification validation](./0.18.1.md)
 The payment notification from Leanpay is validated more strictly: the signature is checked strictly, the notification is applied only to a Leanpay order whose total matches, signatures are not logged, and the form key exception covers only the notification route. All merchants should upgrade.
 

@@ -35,6 +35,7 @@ The badge shows on:
 
 **When the badge is missing.** It is hidden when:
 
+- Leanpay's Enable is off for the website, at website level or by default; this also stops the badge from reloading when the price changes;
 - the page type is not ticked in Show installment price in following pages, or Disabled in all views is;
 - the price is under Minimum Order Total or over Maximum Order Total (an empty limit means no limit);
 - the stored plans hold no entry for the price, which is looked up by its nearest whole amount, or the price is zero;
