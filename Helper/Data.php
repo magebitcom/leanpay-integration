@@ -420,13 +420,18 @@ class Data extends AbstractHelper
     }
 
     /**
-     * Check if method is active
+     * Check if method is active for a store, the current store by default
      *
+     * @param int|null $storeId
      * @return bool
      */
-    public function isActive(): bool
+    public function isActive(?int $storeId = null): bool
     {
-        return (bool)$this->scopeConfig->getValue(self::LEANPAY_IS_ACTIVE_PATH);
+        return (bool)$this->scopeConfig->getValue(
+            self::LEANPAY_IS_ACTIVE_PATH,
+            ScopeInterface::SCOPE_STORE,
+            $storeId ?? $this->getStoreId()
+        );
     }
 
     /**
@@ -642,7 +647,11 @@ class Data extends AbstractHelper
      */
     public function getConfigData(string $value)
     {
-        return $this->scopeConfig->getValue("payment/leanpay/{$value}");
+        return $this->scopeConfig->getValue(
+            "payment/leanpay/{$value}",
+            ScopeInterface::SCOPE_STORE,
+            $this->getStoreId()
+        );
     }
 
     /**
@@ -718,20 +727,38 @@ class Data extends AbstractHelper
     /**
      * Get Leanpay Promos Start Date
      *
+     * @param int $storeId
      * @return string
      */
-    public function getLeanpayPromosMFPStartDate(): string
+    public function getLeanpayPromosMFPStartDate(int $storeId = 0): string
     {
+        if ($storeId) {
+            return (string)$this->scopeConfig->getValue(
+                self::LEANPAY_PROMOS_MFP_START_DATE,
+                ScopeInterface::SCOPE_STORE,
+                $storeId
+            );
+        }
+
         return (string)$this->scopeConfig->getValue(self::LEANPAY_PROMOS_MFP_START_DATE);
     }
 
     /**
      * Get Leanpay Promos End Date
      *
+     * @param int $storeId
      * @return string
      */
-    public function getLeanpayPromosMFPEndDate(): string
+    public function getLeanpayPromosMFPEndDate(int $storeId = 0): string
     {
+        if ($storeId) {
+            return (string)$this->scopeConfig->getValue(
+                self::LEANPAY_PROMOS_MFP_END_DATE,
+                ScopeInterface::SCOPE_STORE,
+                $storeId
+            );
+        }
+
         return (string)$this->scopeConfig->getValue(self::LEANPAY_PROMOS_MFP_END_DATE);
     }
 
@@ -1271,8 +1298,8 @@ class Data extends AbstractHelper
         try {
             $storeId = (int)$this->storeManager->getStore()->getId();
             $requiredSize = $this->getLeanpayPromosMFPCartSize($storeId) ?? 0;
-            $requiredDateStart = strtotime($this->getLeanpayPromosMFPStartDate());
-            $requiredDateEnd = strtotime($this->getLeanpayPromosMFPEndDate());
+            $requiredDateStart = strtotime($this->getLeanpayPromosMFPStartDate($storeId));
+            $requiredDateEnd = strtotime($this->getLeanpayPromosMFPEndDate($storeId));
             $currentTime = strtotime($this->dateTime->gmtDate());
 
             // Invalid due to date

@@ -16,6 +16,7 @@ use Magento\Framework\Event\ManagerInterface;
 use Magento\Framework\Exception\CouldNotSaveException;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Framework\Profiler;
+use Magento\Store\Model\Store;
 use Magento\PageCache\Model\Cache\Type;
 use Psr\Log\LoggerInterface;
 
@@ -112,7 +113,7 @@ class SyncInstallments
     public function execute()
     {
         Profiler::start('leanpay_sync_installment');
-        if ($this->helper->isActive()) {
+        if ($this->helper->isActive(Store::DEFAULT_STORE_ID)) {
             $urls = $this->helper->getInstallmentURL();
             $apiKeys = $this->helper->getAllLeanpayApiKeys();
             foreach ($apiKeys as $apiType => $apiKey) {
