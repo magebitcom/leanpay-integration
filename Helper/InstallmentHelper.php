@@ -388,6 +388,10 @@ class InstallmentHelper extends AbstractHelper
     {
         $result = false;
 
+        if (!$this->dataHelper->isActive()) {
+            return $result;
+        }
+
         $installmentCurrencies = $this->resourceModel->getInstallmentCurrencies();
         $currentStoreCurrency = $this->storeManager->getStore()->getCurrentCurrency()->getCode();
         if ($this->getCurrency() === $currentStoreCurrency &&
